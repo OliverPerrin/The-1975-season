@@ -7,13 +7,16 @@
 
   var TAU = Math.PI * 2;
   var FMIN = 87.5, FMAX = 108.0;
-  var ORDER = ['st', 'iliwys', 'abiior', 'noacf', 'bfiafl'];
+  var ORDER = ['st', 'iliwys', 'abiior', 'noacf', 'bfiafl', 'eps'];
   var STATION = {
     st:     { freq: 88.9,  ps: 'AFTER DARK' },
     iliwys: { freq: 92.6,  ps: 'SOFT FOCUS' },
     abiior: { freq: 96.8,  ps: 'REFRESH' },
     noacf:  { freq: 101.2, ps: 'HAZARD' },
-    bfiafl: { freq: 105.4, ps: 'FIRST SNOW' }
+    bfiafl: { freq: 105.4, ps: 'FIRST SNOW' },
+    // the EPs before the debut: only there when the host passes them. They borrow the debut's black and
+    // white grade and its synth sketch, and pulling over opens the debut's room.
+    eps:    { freq: 107.4, ps: 'EARLY EPS', grade: 1, synth: 'st', room: 'st' }
   };
 
   /* ---------- small helpers ---------- */
@@ -285,7 +288,8 @@
       var a = null;
       for (var k = 0; k < albums.length; k++) if (albums[k] && albums[k].id === id) a = albums[k];
       if (!a) return;
-      stations.push({ id: id, grade: i + 1, freq: STATION[id].freq, ps: STATION[id].ps, album: a, tracks: Array.isArray(a.tracks) ? a.tracks : [] });
+      var S = STATION[id];
+      stations.push({ id: id, grade: S.grade || i + 1, synth: S.synth || id, room: S.room || id, freq: S.freq, ps: S.ps, album: a, tracks: Array.isArray(a.tracks) ? a.tracks : [] });
     });
 
     var disposed = false;
@@ -344,7 +348,7 @@
     var presets = mk('div', 'nd-presets', { role: 'group', 'aria-label': 'Station presets' });
     stations.forEach(function (s) {
       var b = mk('button', 'nd-preset', { type: 'button', 'aria-label': 'Tune to ' + s.album.title + ', ' + s.album.year });
-      b.textContent = String(s.album.year);
+      b.textContent = String(s.album.preset || s.album.year);
       s.presetEl = b;
       presets.appendChild(b);
       on(b, 'click', function () { firstTouch(); tuneTo(s.freq, true); click(900); });
@@ -588,7 +592,7 @@
         radioYield = false;
         root.classList.toggle('nd-locked', !!locked);
         if (locked) {
-          pull.setAttribute('aria-label', 'Pull over here: open the room for ' + locked.album.title);
+          pull.setAttribute('aria-label', 'Pull over here: open the room for ' + (locked.room !== locked.id ? 'the first album' : locked.album.title));
           live.textContent = 'Tuned to ' + freq.toFixed(1) + ' FM. ' + locked.album.title + ', ' + locked.album.year + '.';
           lastLockedId = id;
           setRt(locked);
@@ -720,7 +724,9 @@
     on(pull, 'click', function () {
       if (!lockedId) return;
       indicator = true; indT = 0; paintSwitches();
-      try { openRoom(lockedId); } catch (e) { if (window.console) console.error(e); }
+      var at = null;
+      for (var i = 0; i < stations.length; i++) if (stations[i].id === lockedId) at = stations[i];
+      try { openRoom(at ? at.room : lockedId); } catch (e) { if (window.console) console.error(e); }
     });
 
     /* windscreen: a mouse can wipe the condensation by hand */
@@ -2188,8 +2194,8 @@
     function radioLive() { return !!(radioEl && radioTrack && !radioEl.paused && !radioEl.error); }
     function showTrack(st, t) { // the readout names the song that is actually playing
       if (rtStation !== st || !t) return;
-      rtText = t.n + '  ' + t.title + '      ' + st.album.title + ' (' + st.album.year + ')      ';
-      if (isReduced()) { rtTrack.textContent = t.n + '  ' + t.title; rt.classList.remove('nd-scroll'); }
+      rtText = (t.shown || t.n) + '  ' + t.title + '      ' + (t.from || st.album.title + ' (' + st.album.year + ')') + '      ';
+      if (isReduced()) { rtTrack.textContent = (t.shown || t.n) + '  ' + t.title; rt.classList.remove('nd-scroll'); }
       else { rtTrack.textContent = rtText + rtText; rt.classList.add('nd-scroll'); }
       rtOffset = 0; rtWidth = 0;
       if (listen) {
@@ -2305,7 +2311,7 @@
       if (!A || A.paused) return;
       var ac = A.ac, now = ac.currentTime;
       var sig = signalFor(freq);
-      var id = touched && sig.s > 0.05 && sig.st ? sig.st.id : null;
+      var id = touched && sig.s > 0.05 && sig.st ? sig.st.synth : null;
       if (id !== A.song) {
         A.song = id; A.stepN = 0; A.next = now + 0.05;
         if (id) A.wet.gain.setTargetAtTime(SONGS[id].rev, now, 0.1);

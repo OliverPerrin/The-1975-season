@@ -28,13 +28,15 @@
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/season/previews.js"></script>
+<script src="js/season/releases.js"></script>
 <script src="js/season/drive.js"></script>
 <script>
   (function () {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     var audio = window.Sound.scope();
     var opts = {
-      albums: window.DISCOGRAPHY,
+      albums: window.DISCOGRAPHY.concat(window.SEASON_EP_STATION ? [window.SEASON_EP_STATION] : []),
+      previews: window.SEASON_PREVIEWS,
       audio: audio,
       reducedMotion: function () { return reduced.matches; },
       openRoom: function (id) { location.href = 'rooms.html#/' + id; },

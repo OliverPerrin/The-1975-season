@@ -422,6 +422,22 @@ p { margin: 0 0 1em; }
 
 .cover { display: block; width: 150px; height: 150px; object-fit: cover; background: #0b0e14; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.6); }
 
+/* the EPs before the debut: a contact sheet of black-and-white prints */
+.shelf { margin-top: clamp(48px, 7vw, 96px); }
+.shelf__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px clamp(20px, 4vw, 56px); align-items: end; margin-bottom: 26px; }
+.shelf__head h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4.4vw, 64px); line-height: 0.95; margin: 0; }
+.shelf__head p { color: var(--dim); margin: 0; max-width: 60ch; }
+.eps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.ep { position: relative; padding: 10px 10px 16px; background: var(--pane); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ep__cover { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #0b0e14; filter: grayscale(1) contrast(1.04); transition: filter 0.5s; }
+.ep:hover .ep__cover, .ep:focus-within .ep__cover { filter: grayscale(0.2) contrast(1.04); }
+.ep__meta { margin: 12px 0 4px; color: var(--faint); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ep__title { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.1vw, 32px); line-height: 1; margin: 0 0 8px; text-wrap: balance; }
+.ep__blurb { color: var(--dim); font-size: 14.5px; line-height: 1.45; margin: 0 0 12px; }
+.ep .tracks { margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: 14.5px; color: var(--dim); }
+.ep .tracks li { padding: 2px 0; }
+.ep .track { line-height: 1.3; }
+
 .tracks li small { color: var(--faint); font-size: 13px; }
 .track { appearance: none; background: none; border: 0; padding: 2px 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; display: inline-flex; align-items: baseline; gap: 9px; }
 .track i { flex: none; width: 0; height: 0; border-left: 8px solid var(--faint); border-top: 5px solid transparent; border-bottom: 5px solid transparent; transform: translateY(-1px); }
@@ -496,6 +512,7 @@ p { margin: 0 0 1em; }
   .signer { grid-template-columns: 1fr; }
   .credits { grid-template-columns: 1fr 1fr; }
   .credits__photos { grid-column: 1 / -1; }
+  .eps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 860px) {
@@ -518,6 +535,8 @@ p { margin: 0 0 1em; }
   .hero__hint { position: static; text-align: left; max-width: none; padding: 0 var(--gutter); margin-top: 26px; order: 3; }
   .album { grid-template-columns: 96px minmax(0, 1fr); }
   .album .btn { grid-column: 1 / -1; justify-self: start; }
+  .shelf__head { grid-template-columns: 1fr; }
+  .eps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cover { width: 96px; height: 96px; }
   .band { height: 56vh; }
 }
@@ -528,6 +547,11 @@ p { margin: 0 0 1em; }
   .pin { margin-bottom: 10px; }
   .pin--note { padding: 16px 14px; }
   .album details ol { columns: 1; }
+  .eps { grid-template-columns: 1fr; }
+  .ep { display: grid; grid-template-columns: 110px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  .ep__cover { grid-row: 1 / span 3; }
+  .ep__meta { margin-top: 0; }
+  .ep .tracks { grid-column: 1 / -1; margin-top: 4px; }
   .credits { grid-template-columns: 1fr; padding: 20px; }
   .credits__photos ul { columns: 1; }
   .room__bar a { display: none; }

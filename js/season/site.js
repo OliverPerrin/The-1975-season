@@ -601,6 +601,30 @@
     });
   })();
 
+  /* ---------------- the EPs, and the deluxe edition's remixes ---------------- */
+
+  (function eps() {
+    const list = $('#ep-list');
+    const RELEASES = window.SEASON_RELEASES || [];
+    if (!list || !RELEASES.length) { const s = $('#eps'); if (s) s.hidden = true; return; }
+    RELEASES.forEach((r) => {
+      const kind = r.kind === 'remixes' ? 'Deluxe edition' : 'EP';
+      const tracks = el('ol', { class: 'tracks' }, r.tracks.map((t) => {
+        if (!Snip || !Snip.has(r.id, t.n)) return el('li', null, [el('span', { class: 'track is-silent', text: t.title }), el('small', { text: ' no preview' })]);
+        const b = el('button', { type: 'button', class: 'track', 'aria-pressed': 'false', 'data-album': r.id, 'data-n': t.n, title: 'Play a 30-second preview' }, [el('i', { 'aria-hidden': 'true' }), t.title]);
+        b.addEventListener('click', () => Snip.toggle(r.id, t.n, 'album'));
+        return el('li', null, [b]);
+      }));
+      list.appendChild(el('li', { class: 'ep' }, [
+        el('img', { class: 'ep__cover', src: 'assets/covers/' + r.id + '.jpg', alt: 'Cover of ' + r.title, width: 500, height: 500, loading: 'lazy', decoding: 'async' }),
+        el('p', { class: 'ep__meta', text: kind + ', ' + fmtDate(r.date) }),
+        el('h4', { class: 'ep__title', text: r.title }),
+        el('p', { class: 'ep__blurb', text: r.blurb }),
+        tracks,
+      ]));
+    });
+  })();
+
   // keep every tracklist button in step with what is playing
   if (Snip) {
     Snip.onChange((c) => {
@@ -618,7 +642,7 @@
     if (window.NightDrive && typeof window.NightDrive.mount === 'function') {
       try {
         window.NightDrive.mount(mount, {
-          albums: ALBUMS,
+          albums: ALBUMS.concat(window.SEASON_EP_STATION ? [window.SEASON_EP_STATION] : []),
           audio: Sound ? Sound.scope() : null,
           reducedMotion: () => reduced.matches,
           openRoom,

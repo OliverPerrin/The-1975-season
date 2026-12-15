@@ -13,7 +13,8 @@
 
   const PREVIEWS = window.SEASON_PREVIEWS || {};
   const EXTRAS = window.SEASON_PREVIEW_EXTRAS || {};
-  const ALBUMS = window.DISCOGRAPHY || [];
+  // the five albums, then the EPs and the deluxe remixes (releases.js), when the page loads them
+  const ALBUMS = (window.DISCOGRAPHY || []).concat(window.SEASON_RELEASES || []);
 
   const audio = new Audio();
   audio.preload = 'none';
@@ -39,7 +40,8 @@
     const t = a && a.tracks.find((x) => x.n === n);
     if (!t || !has(albumId, n)) return false;
     const p = PREVIEWS[albumId][n];
-    begin({ albumId, n, title: t.title, from: a.title, link: p.link, url: p.url, id: p.id }, mode || 'one');
+    const from = a.kind === 'ep' ? 'the ' + a.title + ' EP' : a.title;
+    begin({ albumId, n, title: t.title, from, link: p.link, url: p.url, id: p.id }, mode || 'one');
     return true;
   }
 
